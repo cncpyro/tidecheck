@@ -15,6 +15,26 @@ const raw=()=>$('qty').value.trim();
 const limit=()=>$('limit').value.trim();
 let records={},mode='replay',side='buy',data=null,result=null,previous='',seq=0,received=0;
 let controller,expiry,pendingImport=0;
+let editedLive=false;
+function retireFeedback(){
+  editedLive=false;
+  const panel=$('feedback');
+  if(panel){panel.hidden=true;panel.open=false;panel.ontoggle=null;$('feedback-body').replaceChildren();}
+}
+function edited(){ if(mode==='live') editedLive=true; }
+function offerFeedback(){
+  const panel=$('feedback');
+  if(!editedLive || !panel || !panel.hidden)return;
+  panel.hidden=false;
+  panel.ontoggle=async()=>{
+    const host=$('feedback-body');
+    if(!panel.open||host.childElementCount)return;
+    try{
+      const {mountFeedback}=await import('./feedback.mjs');
+      if(panel.open && !panel.hidden && !host.childElementCount)mountFeedback(host,{kind:'live'});
+    }catch{host.textContent='Feedback unavailable. You can still check an order.';}
+  };
+}
 async function json(url,options={}){
   const response=await fetch(url,options);
   if(!response.ok)throw Error('Data unavailable ('+response.status+').');
@@ -87,6 +107,7 @@ function render(){
   try{r=evaluate(data,side,raw(),limit(),isLive?Date.now():undefined)}
   catch(e){problem('Check the order',e.message);source();return}
   result=r;
+  if(isLive)offerFeedback();
   source();
   const buy=side==='buy',inside=r.status==='inside',unit=r.symbol;
   const allowed=Math.min(r.capacity,r.amount);
@@ -117,7 +138,7 @@ function render(){
   plot($('plot'),r);fillTable(r);
 }
 function showRecord(index=0,options){
-  clearSession(); mode='replay';
+  retireFeedback();clearSession(); mode='replay';
   const [symbol,direction,quantity,p='0.50']=options||scenarios[index];
   $('market').value=symbol;side=direction;
   $('qty').value=quantity;$('limit').value=p;
@@ -163,22 +184,23 @@ function install(){
   $('market').onchange=()=>{
     const symbol=selected();
     $('qty').value=String(presets[symbol][2]);
-    if(mode==='live')live();
+    if(mode==='live'){edited();live();}
     else showRecord(0,[symbol,side,raw(),limit()]);
   };
   $('side').onclick=e=>{
     if(!e.target.dataset.side)return;
+    if(side!==e.target.dataset.side)edited();
     side=e.target.dataset.side;previous='';sync();render();
   };
-  for(const field of ['qty','limit'])$(field).oninput=()=>{previous='';render()};
-  $('sizes').onclick=e=>{if(e.target.dataset.size){previous='';$('qty').value=e.target.dataset.size;render()}};
-  $('tolerance').onclick=e=>{if(e.target.dataset.pct){previous='';$('limit').value=e.target.dataset.pct;render()}};
+  for(const field of ['qty','limit'])$(field).oninput=()=>{edited();previous='';render()};
+  $('sizes').onclick=e=>{if(e.target.dataset.size){if(raw()!==e.target.dataset.size)edited();previous='';$('qty').value=e.target.dataset.size;render()}};
+  $('tolerance').onclick=e=>{if(e.target.dataset.pct){if(Number(limit())!==Number(e.target.dataset.pct))edited();previous='';$('limit').value=e.target.dataset.pct;render()}};
   document.querySelectorAll('button[data-case]').forEach(b=>b.onclick=()=>{
     showRecord(Number(b.dataset.case));document.querySelector('.intro').scrollIntoView({block:'start'});
   });
   $('fit').onclick=()=>{
     if(!result)return;
-    previous=raw();$('qty').value=String(result.capacity);render();
+    edited();previous=raw();$('qty').value=String(result.capacity);render();
   };
   $('undo').onclick=()=>{$('qty').value=previous;previous='';render()};
   $('save').onclick=()=>{
@@ -202,7 +224,7 @@ function install(){
       // Never trust an imported result or URL. Reprice only validated, bounded rows.
       const snapshot={symbol,pool:records[symbol].pool,book:{timestamp:v.book.timestamp,bids:v.book.bids,asks:v.book.asks}};
       evaluate(snapshot,dir,quantity,limitPct);
-      clearSession();data=snapshot;mode='file';side=dir;
+      clearSession();data=snapshot;retireFeedback();mode='file';side=dir;
       $('market').value=symbol;$('qty').value=quantity;$('limit').value=limitPct;
       $('clock').textContent='File · '+stamp(data.book.timestamp);
       sync();render();$('notice').textContent='Repriced locally. File origin is unverified.';

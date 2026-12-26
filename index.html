@@ -5,11 +5,11 @@
 <meta name="description" content="Check how much of a Sui order fits inside your price limit. Walk the public DeepBook order book, compare fills and replay real examples without a wallet.">
 <meta property="og:title" content="Tidecheck · See past the best price">
 <meta property="og:image" content="https://cncpyro.github.io/tidecheck/assets/cover.png">
-<link rel="icon" href="assets/tide.svg"><link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="feedback.css"><link rel="icon" href="assets/tide.svg"><link rel="stylesheet" href="style.css">
 </head><body>
 <header><div class="bar wrap">
 <a class="brand" href="./"><img src="assets/tide.svg" alt="" width="35" height="35">Tidecheck</a>
-<nav><a href="#study">Field study</a><a href="#method">Method</a><a href="https://github.com/cncpyro/tidecheck" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a></nav>
+<nav><a href="try/">Practice</a><a href="#study">Field study</a><a href="#method">Method</a><a href="https://github.com/cncpyro/tidecheck" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a></nav>
 <a class="watch" href="./demo/"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 1L15 8 3 15Z"/></svg>Watch demo</a>
 </div></header>
 <main class="wrap">
@@ -46,6 +46,8 @@
 <div id="actions" class="panel" hidden><div id="nudge"></div><div class="buttons"><button id="undo" class="outline" hidden>Undo</button><button id="fit" class="primary" hidden></button><button id="refresh" class="outline" hidden>Refresh book</button><button id="save" class="outline">Save evidence ↓</button></div></div>
 <div class="scenarios"><span class="smallcaps">Replay a case</span>
 <button data-case="0">The 1,000 USDC quote</button><button data-case="1">A large SUI sale</button><button data-case="2">Wide spread</button><button data-case="3">Missing depth</button></div>
+<div class="practice-link"><div><b>Can you spot a bad quote?</b> <span>Try three more orders, then check each answer against the book.</span></div><a href="try/">Try the exercise →</a></div>
+<details id="feedback" class="panel fold" hidden><summary>How did your live check go? <span>Optional feedback</span></summary><div id="feedback-body" class="inside"></div></details>
 <details id="ledger" class="panel fold"><summary>Fill breakdown <span id="levels"></span></summary><div id="table"></div></details>
 <details id="source" class="panel fold"><summary>Source &amp; replay <span>Inspect or load a saved check</span></summary>
 <div class="inside"><div id="sourceText"></div><div class="buttons"><label class="outline filelabel">Open evidence file<input id="upload" type="file" accept="application/json,.json"></label><button id="copy" class="outline" hidden>Copy replay link</button><a href="https://docs.sui.io/standards/deepbookv3-indexer" target="_blank" rel="noopener">Indexer docs ↗</a></div>
@@ -57,6 +59,10 @@
 <p class="lede">We ran the same order two ways. One check looked only at the best price. The other required every visible fill to fit within 0.5% of the midpoint.</p>
 <div class="studybody panel" id="studybody"></div>
 <div class="studyfoot"><p id="sampleNote"></p><a href="study.csv" download>Download all cases ↓</a></div></section>
+<aside class="market-note"><div class="kicker"><i></i> Public fills &nbsp; / &nbsp; Dec 26, 2026 · 16:00–17:00 UTC</div>
+<h3>Did orders really fill at different prices?</h3>
+<p>Yes. Of 455 taker orders grouped from 483 public fills, <b>10 traded at more than one price</b>. That included 6 on DEEP, 3 on WAL and 1 on SUI. NS had no fills in this hour. These records tell us where prices changed. Trader limits, savings and Tidecheck usage remain unknown.</p>
+<a href="try/public-fills.json">Open the counts ↗</a> &nbsp; <a href="https://github.com/cncpyro/tidecheck#public-fills">How we counted ↗</a></aside>
 <section id="method">
 <div class="kicker"><i></i> METHOD</div>
 <h2>Three checks, one decision.</h2>

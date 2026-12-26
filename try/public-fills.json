@@ -1,0 +1,42 @@
+{
+  "startUTC": "2026-12-26T16:00:00.000Z",
+  "endUTC": "2026-12-26T17:00:00.000Z",
+  "pools": {
+    "SUI": {
+      "url": "https://deepbook-indexer.mainnet.mystenlabs.com/trades/SUI_USDC?limit=1000&start_time=1798300800&end_time=1798304400",
+      "fills": 247,
+      "groups": 244,
+      "multipleFills": 1,
+      "multiplePrices": 1,
+      "buyAtMultiple": 0,
+      "sellAtMultiple": 1
+    },
+    "DEEP": {
+      "url": "https://deepbook-indexer.mainnet.mystenlabs.com/trades/DEEP_USDC?limit=1000&start_time=1798300800&end_time=1798304400",
+      "fills": 150,
+      "groups": 130,
+      "multipleFills": 18,
+      "multiplePrices": 6,
+      "buyAtMultiple": 4,
+      "sellAtMultiple": 2
+    },
+    "WAL": {
+      "url": "https://deepbook-indexer.mainnet.mystenlabs.com/trades/WAL_USDC?limit=1000&start_time=1798300800&end_time=1798304400",
+      "fills": 86,
+      "groups": 81,
+      "multipleFills": 5,
+      "multiplePrices": 3,
+      "buyAtMultiple": 0,
+      "sellAtMultiple": 3
+    },
+    "NS": {
+      "url": "https://deepbook-indexer.mainnet.mystenlabs.com/trades/NS_USDC?limit=1000&start_time=1798300800&end_time=1798304400",
+      "fills": 0,
+      "groups": 0,
+      "multipleFills": 0,
+      "multiplePrices": 0,
+      "buyAtMultiple": 0,
+      "sellAtMultiple": 0
+    }
+  }
+}

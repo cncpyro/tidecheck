@@ -2,7 +2,7 @@
 
 **How much of an order actually fits at your price?** Tidecheck simulates a buy or sale on Sui’s DeepBook V3. See the first fill that would cross your limit, try a smaller quantity on the same book, and save the evidence. No wallet, order placement, account or API key.
 
-[Open the interactive replay](https://cncpyro.github.io/tidecheck/) · [Watch the 3:34 demo with transcript](https://cncpyro.github.io/tidecheck/demo/) · [Download the cases](https://cncpyro.github.io/tidecheck/study.csv)
+[Open the interactive replay](https://cncpyro.github.io/tidecheck/) · [Test your judgment](https://cncpyro.github.io/tidecheck/try/) · [Watch the 3:34 demo with transcript](https://cncpyro.github.io/tidecheck/demo/) · [Download the cases](https://cncpyro.github.io/tidecheck/study.csv)
 
 [![A recorded DEEP/USDC order in Tidecheck. Open the simulator.](assets/cover.png)](https://cncpyro.github.io/tidecheck/)
 
@@ -45,6 +45,40 @@ A check of the first price alone would have missed **21 breaches in 96 passes** 
 - **Save evidence** downloads the book, pool data, settings and result. Under **Source & replay**, open the JSON locally to recompute the result from the ladder. Imported files are unverified. A changed stored total cannot override the calculation. The raw input itself could have been edited.
 
 This is a single-pool estimate before trading fees, network costs and settlement rounding. Liquidity can move before execution. A thin book can distort the midpoint. Tidecheck cannot assess fair value, token safety, routing elsewhere or actual execution.
+
+## Practice with a new book
+
+[Try the three-order exercise](https://cncpyro.github.io/tidecheck/try/). First read a quote. Then inspect the quantities, prices and any amount left unpriced. Compare both of your answers with the calculated result. A missing total takes precedence over a price breach when both apply. “Not sure” is always available.
+
+The exercise uses [a separate December 26 capture](try/book.json) and the same engine as the simulator. The cases were selected to teach three different outcomes. They run in shuffled order. A second look includes extra information and practice, so differences between answers cannot isolate the effect of the tool.
+
+## Public fills
+
+We also asked how often a real taker order traded at more than one price. We used the last full UTC hour before our December 26 review, 16:00 to 17:00 UTC. Across the same four pools, **10 of 455 observed taker order groups filled at multiple prices**.
+
+| USDC pool | Fill events | Order groups | Multiple fills | Multiple prices |
+| --- | ---: | ---: | ---: | ---: |
+| SUI | 247 | 244 | 1 | 1 |
+| DEEP | 150 | 130 | 18 | 6 |
+| WAL | 86 | 81 | 5 | 3 |
+| NS | 0 | 0 | 0 | 0 |
+| Total | 483 | 455 | 24 | 10 |
+
+Within each pool, a group is a transaction digest and taker order ID pair. Distinct prices count once per group. Several makers can supply the same price. We reject duplicate event IDs, inconsistent sides, timestamps outside the hour and any response that reaches the request cap. No wallet addresses or order identifiers are saved in the published counts.
+
+[Aggregate counts and exact queries](try/public-fills.json) · [Reproduction script](scripts/market-check.mjs) · [DeepBook indexer](https://docs.sui.io/onchain-finance/deepbook/deepbookv3/deepbookv3-indexer)
+
+This one-hour sample of public executions is separate from the simulated orders. It cannot tell us the traders' limits, what orders they considered, whether a different size would have helped, or whether they used Tidecheck. Same-price fills and hours with no fills are included. Run `node scripts/market-check.mjs` with an internet connection to compare the public API with the saved aggregate. Historical availability depends on the indexer.
+
+## Feedback
+
+Tidecheck adds no analytics trackers. It works without a wallet. [GitHub Pages hosts the site](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) and the live option requests data from the public DeepBook indexer. Your selections stay in the page until you choose to share them. You can skip the form, preview the text locally or copy it for private sharing. Selecting **Review on GitHub** sends the draft to GitHub. Filing an issue is a separate step under your public GitHub username. Please omit personal information, wallet identifiers and order details.
+
+- **Practice** records the three pairs of choices and fixed responses about experience, usefulness and friction. These are learning exercises.
+- **Live** offers a separate form after a successful live read with an edited input. It includes only whether you were exploring or checking your own plan, what you decided, your usefulness rating and the hardest part. It omits market, side, size, price and book data.
+- **Review** with `node scripts/reports.mjs`. This optional command reads public GitHub issues and prints aggregate counts without names. It retains the earliest valid report per account per mode, including negative feedback, and separately counts accounts reporting their own plan on multiple UTC dates. It excludes the owner, project collaborators, bot accounts, pull requests, recognized test and moderation labels, and malformed reports. It withholds results if a page fails or pagination exceeds its bound.
+
+Reporters opt in and can edit their own text. GitHub accounts and posting dates cannot establish unique people, real trades, verified adoption or actual savings. The sample can be biased. Counts exclude private feedback and unsent drafts. Never merge practice results, website traffic and live-use reports into a single user count.
 
 ## Run and verify
 
