@@ -2,6 +2,7 @@
 .practice-link{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 16px}
 .practice-link span{color:#405f61;margin-left:5px}
 .practice-link a{white-space:nowrap}
+.studyfoot + .practice-link{margin-top:16px}
 .market-note{margin:20px 0 0;background:#ecf1f3}
 .market-note h3{font-size:20px}
 .market-note p{color:var(--text);max-width:83ch;margin:8px 0;font-size:15px}

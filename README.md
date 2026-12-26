@@ -33,6 +33,10 @@ We recorded five rounds of SUI, DEEP, NS and WAL books against USDC on December 
 
 A check of the first price alone would have missed **21 breaches in 96 passes** and four cases with insufficient depth. These are related simulations over a few minutes. They cannot establish typical market conditions, realized savings or future fill rates.
 
+**Does the average tell the whole story?** Of the 96 orders with enough visible depth, 84 met the limit on a quantity-weighted average basis. In **13 of those 84**, at least one fill was outside it. This matters when you want a floor or ceiling on every fill. An average-price target answers a different question. The eight incomplete orders have no average. The 96 fully priced orders and 96 passing first prices are different sets of cases.
+
+[Replay a sale of 42,476.9 SUI](https://cncpyro.github.io/tidecheck/?market=SUI&side=sell&qty=42476.9&limit=0.50). The average was about 0.586933 USDC per SUI, above the floor of 0.585612225. The last price was 0.585400. In total, 3,926.2 SUI fell below the floor. Select **Try 38,550.7 SUI** to see the largest size that fits on that same recorded book.
+
 [Raw books](samples/) · [All 104 results](study.csv) · [Summary](study.json) · [Independent decimal verifier](scripts/independent.py)
 
 ## Method

@@ -11,6 +11,7 @@ def read(filename):
 def verify():
     with open('study.csv',encoding='utf8',newline='') as handle:
         reports={(r['sample'],r['symbol'],r['side'],int(r['target_USDC'])):r for r in csv.DictReader(handle)}
+    averages=exceptions=0
     seen=set()
     for path in sorted(Path('samples').glob('*.json')):
         for entry in read(path):
@@ -37,8 +38,14 @@ def verify():
                     else:
                         assert row['outcome']==('inside' if size<=cap else 'over')
                         value=sum(price*(min(end,size)-min(end-q,size)) for (price,q),end in zip(ladder,ends))
+                        # A complete order can have an acceptable average and still cross on a late fill.
+                        if sign*(value-edge*size)<=0:
+                            averages+=1
+                            exceptions+=int(size>cap)
                         assert abs(value-D(row['full_cost_or_proceeds']))<D('0.000001')
                         assert abs(sign*(value-size*ladder[0][0])-D(row['shortfall_vs_top']))<D('0.000001')
     assert not reports
+    assert (averages,exceptions)==(84,13)
+    print(f'{averages} complete orders met the average limit. {exceptions} had a fill outside it.')
     print(f'Independent decimal checks passed on {len(seen)*8} cases.')
 if __name__=='__main__': verify()
