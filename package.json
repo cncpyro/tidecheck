@@ -1,0 +1,13 @@
+{
+  "name": "tidecheck",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "test": "node --test",
+    "audit": "node scripts/audit.mjs",
+    "capture": "node scripts/capture.mjs recordings"
+  },
+  "engines": {"node": ">=20"}
+}

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Watch Tidecheck · Sui DeepBook V3</title>
+<meta name="description" content="A recorded DeepBook quote, the hidden cost of taking twelve levels and a smaller order that stays inside the limit.">
+<meta property="og:image" content="https://cncpyro.github.io/tidecheck/assets/cover.png">
+<link rel="icon" href="../assets/tide.svg"><link rel="stylesheet" href="../style.css">
+<style>
+main{width:min(95%,1080px);margin:4vh auto 6vh}video{display:block;width:100%;max-height:70vh;aspect-ratio:16/9;border-radius:15px;background:#062932;margin:22px 0}#chapters{gap:10px;flex-wrap:wrap;display:flex;margin:17px 0}h1{font-size:clamp(28px,4vw,44px)}#chapters button{font-size:13px;padding:8px 11px}details p{padding:0 20px 13px}main p{color:#466265}
+</style></head>
+<body><header><div class="wrap bar" style="justify-content:space-between"><a href="../" class="brand"><img src="../assets/tide.svg" alt="" width="34" height="34">Tidecheck</a><a class="watch" href="../">Try the replay ↗</a></div></header>
+<main><div class="kicker"><i></i> CLAY III &nbsp; / &nbsp; 3 MIN 34 SEC</div><h1>Where did the extra 12.37 USDC go?</h1>
+<video controls playsinline preload="metadata" poster="../assets/cover.png" aria-label="Tidecheck narrated demonstration"><source src="tidecheck.mp4" type="video/mp4"><track src="tidecheck.vtt" kind="captions" label="English" srclang="en"> <a href="tidecheck.mp4">Watch the MP4</a></video>
+<div class="row"><a href="tidecheck.mp4">Open MP4 ↗</a><a href="https://github.com/cncpyro/tidecheck">Source &amp; tests ↗</a></div>
+<div id="chapters"><button class="outline" data-sec="0">0:00 · The quote</button><button class="outline" data-sec="60.5">1:00 · Resize</button><button class="outline" data-sec="89.4">1:29 · Wide spread</button><button class="outline" data-sec="117.1">1:57 · Missing depth</button><button class="outline" data-sec="131.6">2:11 · Live read</button><button class="outline" data-sec="170.9">2:51 · Field study</button></div>
+<details class="fold panel"><summary>Read the transcript</summary>
+<p>A thousand dollars buys a hundred thousand Deep tokens. At least, that's what the best price on this Sui market seems to say. But try to buy the full amount and you need another twelve dollars and thirty seven cents, before fees. Where did that come from?</p>
+<p>This is Tidecheck. Open the fill breakdown on the recorded example. The first price level offers just six hundred tokens at one cent. The next fifty thousand are slightly more expensive. After that, the price jumps again.</p>
+<p>Say your limit is half a percent from the midpoint, the average of the best bid and ask. The first two levels clear it. Level three is already too expensive. Less than fifty one percent of the order fits.</p>
+<p>Trace the steps to the right. Each step is a price. Its width tells you how many tokens are available there. Near the end the last fill is almost eight percent from the midpoint. An average price hides that jump.</p>
+<p>Try the exact quantity inside the limit. Fifty thousand six hundred tokens. Same book and same price rule. The entire simulated order now fits, across two levels. The change in size explains the difference.</p>
+<p>Undo the change. The cost comparison uses the first ask as its baseline. The price limit uses the midpoint instead. That distinction matters when the two sides of the market are far apart.</p>
+<p>Here is a different market, N S against U S D C. Even the first ask is outside the limit. Cutting the order down to one small lot would not fix the spread. So Tidecheck offers no smaller size.</p>
+<p>For a sale the calculation runs the other way. Start with the highest bids and move down. In this example only thirty eight thousand five hundred fifty point seven Sui fit above the price floor.</p>
+<p>Here the available levels run out. The striped area is the part of the order we cannot price. The tool leaves the full proceeds or cost unknown. It never extends the last price across an invisible order.</p>
+<p>Choose Live book to use the public DeepBook indexer. Tidecheck checks the pool, the size increments and both sides of the book. A live view expires after fifteen seconds. No wallet is connected and no order is submitted.</p>
+<p>Once the data expires, a fresh read is required. If the connection fails, you can still deliberately select the dated replay.</p>
+<p>Save evidence to download the raw book with your settings. Reopen the file locally and Tidecheck recomputes the result, ignoring any stored total. An imported file is always labeled as unverified.</p>
+<p>Does any of this matter outside one example? We removed repeated books from five rounds of captures. That left thirteen distinct books. We compared both sides at four order sizes on each book.</p>
+<p>Ninety six orders looked acceptable at the best price. Twenty one of those exceeded the limit deeper in the book. Four more could not be fully priced. These are simulations from a short sample. They do not predict future fills.</p>
+<p>The public repository includes every snapshot, every comparison, and a second implementation using decimal arithmetic. Open the first example, try your own size, and see exactly where the price changes.</p>
+</details>
+<p class="fine">Recorded on December 25, 2026 using real Sui mainnet order books. Prices are historical. All orders are illustrative simulations, before fees and gas. The video includes synthetic narration and open captions.</p>
+</main>
+<script>const player=document.querySelector('video');for(const b of document.querySelectorAll('[data-sec]'))b.onclick=()=>{player.currentTime=Number(b.dataset.sec);player.play().catch(()=>player.focus())}</script>
+</body></html>

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tidecheck · Sui order book simulator</title>
+<meta name="description" content="Check how much of a Sui order fits inside your price limit. Walk the public DeepBook order book, compare fills and replay real examples without a wallet.">
+<meta property="og:title" content="Tidecheck · See past the best price">
+<meta property="og:image" content="https://cncpyro.github.io/tidecheck/assets/cover.png">
+<link rel="icon" href="assets/tide.svg"><link rel="stylesheet" href="style.css">
+</head><body>
+<header><div class="bar wrap">
+<a class="brand" href="./"><img src="assets/tide.svg" alt="" width="35" height="35">Tidecheck</a>
+<nav><a href="#study">Field study</a><a href="#method">Method</a><a href="https://github.com/cncpyro/tidecheck" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a></nav>
+<a class="watch" href="./demo/"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 1L15 8 3 15Z"/></svg>Watch demo</a>
+</div></header>
+<main class="wrap">
+<div class="intro"><div><div class="kicker"><i></i> SUI &nbsp; / &nbsp; DEEPBOOK V3</div>
+<h1>See past the best price<span>.</span></h1>
+<p>Check every price level your order would touch. No wallet or trade required.</p></div>
+<div class="modebox"><div class="group" id="mode"><button data-mode="replay" aria-pressed="true">Replay</button><button data-mode="live" aria-pressed="false"><span class="dot"></span>Live book</button></div>
+<span id="clock">Loading recorded data…</span></div></div>
+<noscript>This simulator needs JavaScript. <a href="demo/">Watch the demo</a> or <a href="study.csv">download the study</a>.</noscript>
+<div id="fatal" role="alert" hidden></div>
+<div class="desk" id="check">
+<section class="panel order">
+<div class="row"><h2>Order details</h2><button id="reset" class="link">Reset example</button></div>
+<div class="group sides" id="side"><button data-side="buy" aria-pressed="true">Buy</button><button data-side="sell" aria-pressed="false">Sell</button></div>
+<label for="market">Market</label>
+<div class="marketbox"><span id="coin" aria-hidden="true">D</span><select id="market"><option value="DEEP">DEEP / USDC</option><option value="SUI">SUI / USDC</option><option value="WAL">WAL / USDC</option><option value="NS">NS / USDC</option></select><span class="arrow">⌄</span></div>
+<label for="qty" class="row">Quantity <small id="minimum"></small></label>
+<div class="field"><input id="qty" value="100000" inputmode="decimal" maxlength="22" spellcheck="false" autocomplete="off"><b id="unit">DEEP</b></div>
+<div class="pills" id="sizes"></div>
+<label class="row" for="limit">Max distance from midpoint <a class="info" href="#method" aria-label="How is the price limit calculated?">?</a></label>
+<div class="pills tolerance" id="tolerance"><button data-pct="0.10">0.1%</button><button data-pct="0.50">0.5%</button><button data-pct="1.00">1%</button><div class="field"><input aria-label="Custom limit in percent" id="limit" value="0.50" inputmode="decimal" maxlength="5" autocomplete="off"><b>%</b></div></div>
+<div id="boundary" class="hint"></div>
+</section>
+<section class="panel result" id="result" aria-label="Depth simulation">
+<div id="message" role="status"><h2>Reading the book…</h2></div>
+<div id="readout" hidden>
+<div class="row"><div class="smallcaps" id="eyebrow"></div><div class="state" id="state"></div></div>
+<div id="answer" aria-live="polite" aria-atomic="true"><h2 id="headline"></h2><p id="reason"></p></div>
+<div id="plot" tabindex="0" role="img" aria-label="Price levels by cumulative quantity"></div>
+<div class="legend"><span>Inside limit</span><span>Outside limit</span><span id="unknown" hidden>Unseen</span><a href="#ledger">View fills ↓</a></div>
+<div id="totals"></div></div>
+</section>
+</div>
+<div id="actions" class="panel" hidden><div id="nudge"></div><div class="buttons"><button id="undo" class="outline" hidden>Undo</button><button id="fit" class="primary" hidden></button><button id="refresh" class="outline" hidden>Refresh book</button><button id="save" class="outline">Save evidence ↓</button></div></div>
+<div class="scenarios"><span class="smallcaps">Replay a case</span>
+<button data-case="0">The 1,000 USDC quote</button><button data-case="1">A large SUI sale</button><button data-case="2">Wide spread</button><button data-case="3">Missing depth</button></div>
+<details id="ledger" class="panel fold"><summary>Fill breakdown <span id="levels"></span></summary><div id="table"></div></details>
+<details id="source" class="panel fold"><summary>Source &amp; replay <span>Inspect or load a saved check</span></summary>
+<div class="inside"><div id="sourceText"></div><div class="buttons"><label class="outline filelabel">Open evidence file<input id="upload" type="file" accept="application/json,.json"></label><button id="copy" class="outline" hidden>Copy replay link</button><a href="https://docs.sui.io/standards/deepbookv3-indexer" target="_blank" rel="noopener">Indexer docs ↗</a></div>
+<p id="notice" role="status">Files are checked locally. Imported data is never presented as live.</p></div></details>
+<div class="fine">Simulated gross amounts in USDC. Excludes fees, gas, rounding at settlement and changes after capture. A visible fill is never guaranteed.</div>
+<section id="study">
+<div class="kicker"><i></i> FIELD STUDY</div>
+<h2>When does the best price mislead?</h2>
+<p class="lede">We ran the same order two ways. One check looked only at the best price. The other required every visible fill to fit within 0.5% of the midpoint.</p>
+<div class="studybody panel" id="studybody"></div>
+<div class="studyfoot"><p id="sampleNote"></p><a href="study.csv" download>Download all cases ↓</a></div></section>
+<section id="method">
+<div class="kicker"><i></i> METHOD</div>
+<h2>Three checks, one decision.</h2>
+<div class="steps">
+<article><b>01</b><h3>Anchor to the midpoint</h3><p>Average the best bid and ask. For a buy, add your tolerance to that midpoint. For a sale, subtract it. This counts the spread even if you only take the first price.</p></article>
+<article><b>02</b><h3>Walk the visible book</h3><p>Consume asks from low to high or bids from high to low. Multiply each price by the quantity taken. A single fill beyond the limit flags the order, even if its average price looks fine.</p></article>
+<article><b>03</b><h3>Respect missing data</h3><p>Only the first 50 levels per side are requested. If they run out, the full price stays unknown. Live checks expire after 15 seconds. Replays always show the original capture time.</p></article>
+</div><p class="fine">One DeepBook pool at a time. A midpoint can be distorted in a thin market. This tool measures visible execution depth only. It cannot assess fair value, token safety, other venues, queue position or actual fills. <a href="https://github.com/cncpyro/tidecheck#method">Read the calculations ↗</a></p></section>
+</main>
+<footer><div class="wrap row"><a class="brand" href="./"><img src="assets/tide.svg" width="27" height="27" alt="">Tidecheck</a><span>Built for Sui &nbsp; · &nbsp; CLAY III</span><a href="#">Back to top ↑</a></div></footer>
+<script type="module" src="app.mjs"></script></body></html>
